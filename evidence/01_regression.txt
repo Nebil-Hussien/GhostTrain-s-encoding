@@ -1,0 +1,3 @@
+== L=1 regression: minimum feasible horizon on example/example-env.lp
+setting-sub.lp: 22
+ghost encoding, no length facts:         22

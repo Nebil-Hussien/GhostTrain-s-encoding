@@ -1,0 +1,19 @@
+== ground program size vs horizon, example/example-env.lp (2 trains, no lengths), --opt-mode=ignore
+h=22 | rules 49809 | atoms 15123 | cost  | total 0.242s | solving 0.00s
+h=34 | rules 148657 | atoms 27015 | cost  | total 0.553s | solving 0.01s
+h=50 | rules 379844 | atoms 47650 | cost  | total 1.422s | solving 0.03s
+
+== what the 148k ground lines at h=34 are made of (lines per head predicate)
+total lines: 148031
+  76045 ghost
+  33713 :- (constraint)
+   6482 hd
+   5555 tail
+   5555 occ
+   3973 hpos
+
+== same runs, optimised, with and without the display-only ghost/3 rule
+with ghost/3    h=34 | rules 148657 | atoms 27015 | cost 44 | total 0.511s | solving 0.03s
+without ghost/3 h=34 | rules 72612 | atoms 23773 | cost 44 | total 0.390s | solving 0.01s
+with ghost/3    h=50 | rules 379844 | atoms 47650 | cost 44 | total 1.400s | solving 0.06s
+without ghost/3 h=50 | rules 183808 | atoms 41604 | cost 44 | total 0.867s | solving 0.01s

@@ -1,0 +1,4 @@
+== six trains, lengths drawn from 4..10 (seed 7)
+length(0,6) length(1,5) length(2,7) length(3,9) length(4,4) length(5,4) 
+all lengths 1, h=50: Optimization : 269
+real lengths,   h=50: UNSATISFIABLE

@@ -1,0 +1,7 @@
+== head-on corridor (train 0: col 0 to col 5, train 1: col 9 to col 0)
+rule in the sketch: gone(T,S) :- arrived(T,S).
+rule in my version: gone(T,S) :- arrived(T,S-1).
+lengths 1/1: minimum horizon with the sketch's arrival rule = 10; with the corrected rule = 12
+lengths 2/2: minimum horizon with the sketch's arrival rule = 10; with the corrected rule = 12
+hd(0,(0,3),e,4) hd(0,(0,4),e,5) hd(1,(0,3),w,7) hd(1,(0,4),w,6) hd(1,(0,5),w,5) hd(1,(0,6),w,4) 
+(train 0 is on col 4 at t=5 and gone at t=6; train 1 goes col 5 -> col 4 at the same step: they swapped through each other)

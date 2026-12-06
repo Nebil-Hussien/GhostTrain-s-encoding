@@ -1,0 +1,4 @@
+== ghost encoding on example/example-env.lp, optimised and validated
+lengths (1,1): cost 44 | validator: 
+lengths (3,3): cost 44 | validator: 
+lengths (6,2): cost 44 | validator: 

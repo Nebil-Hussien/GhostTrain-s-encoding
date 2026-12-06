@@ -1,0 +1,14 @@
+pyclingo version 5.8.3
+Reading from setting-ghost.lp ...
+Solving...
+Answer: 5 (Time: 0.006s)
+occ(0,(0,3),1) occ(1,(0,2),1) tail(0,(0,3),1) tail(1,(0,2),1) hd(0,(0,3),e,1) hd(1,(0,2),e,1) hd(0,(0,4),e,2) hd(1,(0,3),e,2) hd(0,(0,5),e,3) hd(1,(0,4),e,3) hd(0,(0,6),e,4) hd(1,(0,5),e,4) hd(0,(0,7),e,5) hd(1,(0,6),e,5) hd(0,(0,8),e,6) hd(1,(0,7),e,6) hd(0,(0,9),e,7) hd(1,(0,8),e,7) occ(0,(0,4),2) occ(0,(0,5),3) occ(0,(0,6),4) occ(0,(0,7),5) occ(0,(0,8),6) occ(0,(0,9),7) occ(1,(0,3),2) occ(1,(0,4),3) occ(1,(0,5),4) occ(1,(0,6),5) occ(1,(0,7),6) occ(1,(0,8),7) tail(0,(0,4),2) tail(0,(0,5),3) tail(0,(0,6),4) tail(0,(0,7),5) tail(0,(0,8),6) tail(0,(0,9),7) tail(1,(0,3),2) tail(1,(0,4),3) tail(1,(0,5),4) tail(1,(0,6),5) tail(1,(0,7),6) tail(1,(0,8),7)
+Optimization: 14
+OPTIMUM FOUND
+
+Models       : 5
+  Optimum    : yes
+Optimization : 14
+Calls        : 1
+Time         : 0.006s (Solving: 0.00s 1st Model: 0.00s Unsat: 0.00s)
+CPU Time     : 0.006s

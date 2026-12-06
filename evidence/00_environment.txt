@@ -1,0 +1,6 @@
+date: 2026-12-04
+Python 3.12.16
+clingo: pyclingo version 5.8.3
+flaspland: usage: flaspland [-h] [--version] command
+encodings repo: commit 3b3ab23a on branch main
+toolkit repo: commit bf7fd1f on branch main
