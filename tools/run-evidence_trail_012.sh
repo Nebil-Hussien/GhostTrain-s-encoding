@@ -7,7 +7,11 @@ EX=example/example-env.lp
 TOOLKIT_DIR="${TOOLKIT_DIR:-$HOME/GhostTrain-s/flatland-toolkit}"
 export MPLBACKEND=Agg SDL_VIDEODRIVER=dummy
 
+#TODO: add a check that the toolkit is installed and in PATH, and that the validator is present
+#tMake sure the toolkit is installed on th above path, and the vailidator is present in the tools directory. If not, exit with an error message.
 
+#This section is for running the evidence trail for the ghost encoding, including regression tests, length tests, corridor tests, and toolkit tests. 
+#It generates output files in the evidence directory.
 minh() { local s=$1; shift; for h in $(seq "${LO:-4}" 60); do
   if $CL "$s" "$@" -c h=$h --quiet=1 --opt-mode=ignore 2>/dev/null | grep -q '^SATISFIABLE'; then echo "$h"; return; fi
 done; echo ">60"; }
@@ -17,7 +21,7 @@ mk_corridor() { mkdir -p instances
     for c in $(seq 0 9); do echo "cell((0,$c),1025)."; done; } > instances/corridor.lp
   { echo "train(0). train(1)."; echo "start(0,(0,0),1,e). end(0,(0,5),40)."; echo "start(1,(0,9),1,w). end(1,(0,0),40)."
     for c in $(seq 0 9); do echo "cell((0,$c),1025)."; done; } > instances/headon.lp; }
-
+#This 
 sec_env() { { echo "date: $(date -I)"; python3 --version; echo "clingo: $($CL --version 2>&1 | head -1)"
   echo "flaspland: $(flaspland --help 2>&1 | head -1)"
   echo "encodings repo: commit $(git rev-parse --short HEAD 2>/dev/null) on branch $(git branch --show-current 2>/dev/null)"
@@ -50,15 +54,28 @@ for z, y, t in re.findall(r'occ\((\d),\(0,(\d+)\),(\d+)\)', o): occ.setdefault((
 print('t | leader head, body | follower head, body')
 for t in range(1, max(max(v) for v in hd.values()) + 1):
     print(t, '|', hd[0].get(t, 'gone'), sorted(occ.get((0, t), [])), '|', hd[1].get(t, 'not yet'), sorted(occ.get((1, t), [])))
+
+#validator version trial-- delete if validation doesn't work with the above
+# PY
+#   echo "validator: $($VAL instances/corridor.lp $OUT/len_tmp.lp $OUT/plan_tmp.out | sed -n 1p)"
+#   echo; echo "== validator is not vacuous: plan made for lengths 1/1, judged with 1/1 and with 3/3"
+#   lenfile 1 1; cp $OUT/len_tmp.lp $OUT/l1.lp; lenfile 3 3; cp $OUT/len_tmp.lp $OUT/l3.lp
+#   $CL setting-ghost.lp instances/corridor.lp $OUT/l1.lp -c h=12 --quiet=1 > $OUT/p1.out 2>&1
+#   echo "judged with lengths 1/1: $($VAL instances/corridor.lp $OUT/l1.lp $OUT/p1.out | sed -n 1p)"
+#   echo "judged with lengths 3/3:"; $VAL instances/corridor.lp $OUT/l3.lp $OUT/p1.out | sed -n 1,3p
+# } | tee $OUT/03_corridor.txt; }
+
 PY
-  echo "validator on that plan: $($VAL instances/corridor.lp $OUT/len_tmp.lp $OUT/plan_tmp.out | sed -n 1p)"
+#This section is for running the evidence trail for the ghost encoding, including regression tests, 
+#length tests, corridor tests, and toolkit tests.
+  echo "validator: $($VAL instances/corridor.lp $OUT/len_tmp.lp $OUT/plan_tmp.out | sed -n 1p)"
   echo; echo "== validator is not vacuous: plan made for lengths 1/1, judged with 1/1 and with 3/3"
   lenfile 1 1; cp $OUT/len_tmp.lp $OUT/l1.lp; lenfile 3 3; cp $OUT/len_tmp.lp $OUT/l3.lp
   $CL setting-ghost.lp instances/corridor.lp $OUT/l1.lp -c h=12 --quiet=1 > $OUT/p1.out 2>&1
   echo "judged with lengths 1/1: $($VAL instances/corridor.lp $OUT/l1.lp $OUT/p1.out | sed -n 1p)"
   echo "judged with lengths 3/3:"; $VAL instances/corridor.lp $OUT/l3.lp $OUT/p1.out | sed -n 1,3p
 } | tee $OUT/03_corridor.txt; }
-
+#checking the arrival rule in ghost.lp is correct: it should be S-1 not S as head is gone is considered to be at the next step after arrival, not the same step. The validator is not vacuous because it will reject a plan made for lengths 1/1 when judged with lengths 3/3.
 sec_bug() { mk_corridor
   sed -E 's/^gone\(T,S\)[[:space:]]+:- arrived\(T,S-1\)\./gone(T,S) :- arrived(T,S)./' encodings/ghost/ghost.lp > $OUT/ghost-sketch-arrival.lp
   cat > $OUT/setting-sketch.lp <<'EOF'
@@ -89,6 +106,8 @@ sec_ground() {
                      $CL $OUT/setting-noghost.lp $EX -c h=$h --stats --quiet=1 2>&1 | stats_line "without ghost/3 h=$h"; done
   } | tee $OUT/05_grounding.txt; }
 
+#This section runs a test with the flatland toolkit, building a small environment with 3 trains and 3 cities, and checking 
+#that the ghost encoding can solve it and validate the plan. It also runs the toolkit unit tests that is already there.
 sec_toolkit() { mkdir -p $OUT/tk; ( cd $OUT/tk && rm -rf envs config.toml output && flaspland init > /dev/null 2>&1
   flaspland build 3 --agents 3 --cities 3 --seed 42 --train-length-range 2 4 > build.log 2>&1 )
   F=$OUT/tk/envs/lp/env_001--3_3.lp
@@ -103,6 +122,8 @@ sec_toolkit() { mkdir -p $OUT/tk; ( cd $OUT/tk && rm -rf envs config.toml output
   flaspland solve $OUT/tk/envs/pkl/env_001--3_3.pkl main.lp -- -c h=40 2>&1 | grep -E "using model|OPTIMUM|results saved|^Optimization :" | head -4
   echo; echo "== toolkit unit tests ($TOOLKIT_DIR)"; ( cd "$TOOLKIT_DIR" && python3 -m unittest tests.test_train_length 2>&1 | tail -4 )
   } | tee $OUT/06_toolkit.txt; }
+#this section runs a test with six trains, lengths drawn from 4..10, seed 7 
+#it compares the results with all lengths set to 1 and real lengths, and also runs a longer test with (horizon)h=70 if SLOW is set to 1.
 
 sec_sixtrain() { mkdir -p $OUT/tk6; ( cd $OUT/tk6 && rm -rf envs config.toml && flaspland init > /dev/null 2>&1
   flaspland build 1 --agents 6 --cities 3 --seed 7 --train-length-range 4 10 > build.log 2>&1 )
@@ -113,11 +134,3 @@ sec_sixtrain() { mkdir -p $OUT/tk6; ( cd $OUT/tk6 && rm -rf envs config.toml && 
   if [ "${SLOW:-0}" = 1 ]; then echo "real lengths, h=70 (any feasible plan, takes ~2 minutes):"
     timeout 280 $CL setting-ghost.lp $F -c h=70 --quiet=1 --opt-mode=ignore > $OUT/plan6.out 2>&1; grep -E '^(SATIS|UNSAT)' $OUT/plan6.out; $VAL $F $F $OUT/plan6.out | sed -n 1p; fi
   } | tee $OUT/07_six_trains.txt; }
-
-case "${1:-all}" in
-  env) sec_env;; regress) sec_regress;; lengths) sec_lengths;; corridor) sec_corridor;; bug) sec_bug;;
-  ground) sec_ground;; toolkit) sec_toolkit;; sixtrain) sec_sixtrain;;
-  all) sec_env; sec_regress; sec_lengths; sec_corridor; sec_bug; sec_ground; sec_toolkit; sec_sixtrain
-       cat $OUT/0*.txt > $OUT/ALL_RESULTS.txt; echo; echo "All results are in $OUT/ALL_RESULTS.txt";;
-  *) echo "unknown section: $1"; exit 1;;
-esac
