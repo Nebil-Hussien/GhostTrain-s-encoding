@@ -1,4 +1,5 @@
-% ghost.lp -- head + ghost wagons + tail (Topic #3 concept)
+% ghost.lp -- head + ghost wagons + tail (Topic #3 concept), core model
+% Use together with ONE head file (ghost-head.lp or ghost-head-pruned.lp); ghost-display.lp is optional.
 % Only the head decides. Body = the L most recent distinct cells the head entered.
 % Input: train/1, start(T,C,D), ready(T,E), target(T,C), len(T,L), trans(C,D,C2,D2)
 #const h = 34.
@@ -10,7 +11,7 @@ head(T,0,C,D) :- start(T,C,D).                     % move index 0 = spawn cell
 mv(T,0,0) :- train(T).                             % moves made by time S
 mv(T,S+1,K+1) :- mv(T,S,K), go(T,S).
 mv(T,S+1,K)   :- mv(T,S,K), not go(T,S), time(S+1).
-1 { head(T,K+1,C2,D2) : trans(C,D,C2,D2) } 1 :- go(T,S), mv(T,S,K), head(T,K,C,D).
+% (the choice of the next head state lives in ghost-head.lp or ghost-head-pruned.lp)
 hcell(T,J,C) :- head(T,J,C,_).
 
 % ---- arrival: head reaches target; train still occupies THAT step, gone after
@@ -23,7 +24,6 @@ gone(T,S)      :- arrived(T,S-1).
 on(T,S) :- ready(T,E), time(S), S >= E, not gone(T,S).
 occ(T,C,S)   :- on(T,S), mv(T,S,K), len(T,L), hcell(T,J,C), J >= K-L+1, J <= K.
 tail(T,C,S)  :- on(T,S), mv(T,S,K), len(T,L), hcell(T,K-L+1,C).
-ghost(T,C,S) :- occ(T,C,S), not tail(T,C,S), mv(T,S,K), not hcell(T,K,C).
 hd(T,C,D,S)  :- on(T,S), mv(T,S,K), head(T,K,C,D).
 
 % ---- constraints -----------------------------------------------------
@@ -34,4 +34,4 @@ hpos(T,C,S) :- hd(T,C,_,S).                                   % head swap (neede
 :- hpos(T1,C1,S), hpos(T1,C2,S+1), hpos(T2,C2,S), hpos(T2,C1,S+1), T1 < T2, C1 != C2.
 
 #minimize { 1,T,S : train(T), time(S), not arrived(T,S) }.
-#show hd/4. #show occ/3. #show tail/3. #show ghost/3.
+#show hd/4. #show occ/3. #show tail/3.
